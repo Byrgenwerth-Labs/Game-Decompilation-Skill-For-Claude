@@ -30,7 +30,8 @@ Write to the rules while reconstructing, not afterwards. Code that matches throu
 evidence about where the real source differs (`decomp-code-rules`, Section F).
 
 Do not write per-function plan files unless asked. A brief note of the target, the hypothesis and the next
-compiler control is enough.
+compiler control is enough. In a lane, write *conclusions* in the lane's findings file as you reach them
+(`orchestrator`, "Findings file"): an interrupted session loses everything it only had in its context.
 
 ## Choose work
 
@@ -42,6 +43,20 @@ compiler control is enough.
   dip in an unchanged function; the gate decides regressions.
 - Before inventing a spelling, look for an existing verdict: source comments, the stub marker's note, review
   ledgers, history.
+- **A verdict is a lead, not a fact.** Check what evidence it rests on and which commit it was made on. Reopen "ruled
+  out" or "same" when the evidence covers less than it claims, or when the source, the types or the tool have changed
+  since. When you write one, name both.
+- **Name library code before matching it.** SDK and runtime functions are the same in every game built with that SDK.
+  Identify them first, so that no effort goes into naming them by hand:
+  - fingerprint the functions in the SDK's `.lib` files, with relocated bytes blanked out, and look for them in the
+    binary. For the original Xbox and Xbox 360, TGP482's `XboxXBERecomp` and `Xbox360XEXRecomp` (MIT) hold signature
+    sets per SDK version;
+  - accept a hit only when enough bytes are left after blanking, it occurs once, and its callees or its neighbours
+    from the same object agree. Plant a wrong answer to test those rules;
+  - link-time-optimised libraries can't be fingerprinted this way.
+- **Carry names from another build** of the same game in the same way: blank the branch targets and address immediates,
+  and look for windows of instructions that occur exactly once in both. Confirm globals by direct references to them.
+- Names found by either method are candidates. The match confirms them.
 
 ## Evidence pass (before editing)
 

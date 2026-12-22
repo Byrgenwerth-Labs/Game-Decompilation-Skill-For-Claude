@@ -90,11 +90,28 @@ Launch a subagent or a separate session in the slot. The prompt holds only:
 - what the other lanes own, including shared headers and names that are off-limits;
 - the working rules:
   - do the work yourself, and commit on the branch as you go;
+  - write each conclusion in the lane's findings file before starting the next function ("Findings file");
   - no push or PR;
   - write source that passes `decomp-code-rules`; a fakematch is reported as open, not as matched;
-  - report per function the fix, the rule status and what is left.
+  - report per function the fix, the rule status, what is left and what was not checked.
 
 Do not add per-step verification requirements to a worker prompt; the checks run once, at merge.
+
+## Findings file
+
+A worker's conclusions must survive the worker. If it is interrupted, everything it only had in its context is lost.
+
+- Each lane has one file, `notes/lanes/<lane>.md`, committed on the lane branch with the work it describes.
+- One short entry per conclusion, written when it is reached:
+  - the function or subject, and the conclusion;
+  - the evidence, and the commit it was checked on;
+  - what was ruled out, and by what test;
+  - what was not checked.
+- **"Ruled out" and "same" are provisional.** They hold for the evidence and the commit written beside them. Reopen one
+  when that evidence covers less than was thought, or when the code or the tool behind it has changed.
+- A replacement worker starts by reading the file.
+- At the merge, move what stays useful into the project's own records (source comments, ledgers, `AGENTS.md`) and delete
+  the file, so that the main branch carries no campaign log.
 
 ## Passes
 
@@ -143,7 +160,7 @@ In the lane's slot:
    - `RULE-EXCEPTION`s that excuse fake code.
 
    Send fakematches back to the worker as `MATCH-PENDING`. Never rewrite them during the merge.
-6. **Update the baseline and the reports** with both numbers, and commit them.
+6. **Update the baseline and the reports** with both numbers, fold in the lane's findings file, and commit them.
 7. **Merge** (squash or PR, per project policy), listing each function's change and rule status, then park the
    slot.
 
@@ -167,6 +184,13 @@ Never commit or build in a half-finished rebase: check `git status` for unmerged
 - **Rulings and tooling fixes:** relay the user's rulings, including style rulings, to every running worker. When
   a tooling fix that affects running lanes lands on main (a gate or rule-checker fix, for example), send each
   worker the commit to cherry-pick.
+- **Match the proof to the claim.** A build proves that the compiler accepted the code, and nothing more. "Matched" needs
+  the gate's printed line. A fix for an intermittent fault needs its failure rate before and after. A speed gain needs
+  alternating runs that differ by more than the noise.
+- **A check that tested nothing is a failure.** Read the count, not only the colour: zero functions compared, zero files
+  scanned or a skipped input is not a pass.
+- **Sweep.** When a lane finds a cause that can occur elsewhere, search the whole project for it, and make the hits a
+  lane.
 - **Worker claims about tools are leads, not facts.** If a worker avoided a correct change because a gate, the
   rule checker or another tool objected, check the tool: a wrong gate steers every worker. A checker that flags
   genuine original code (hardware `volatile`, struct-prefix inheritance, a real vtable slot) is a checker bug.

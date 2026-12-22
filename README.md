@@ -45,6 +45,7 @@
 | [`permute`](.claude/skills/permute/SKILL.md) | run bounded multi-island permuter searches, keep several distinct states, and turn what they reveal into honest source changes |
 | [`decomp-code-rules`](.claude/skills/decomp-code-rules/SKILL.md) | write, review or lint reconstructed source; judge fakematches against genuine period idioms; choose a naming and layout style |
 | [`native-platform-porting`](.claude/skills/native-platform-porting/SKILL.md) | port the finished source to a modern platform, natively: no emulation, no interpretation |
+| [`port-parity-verification`](.claude/skills/port-parity-verification/SKILL.md) | check a port against the original game: converted content, single functions, replaced subsystems, whole-game lockstep, frames and audio |
 
 <a id="quick-start"></a>
 
@@ -157,6 +158,8 @@ We recommend asking for a code quality pass from time to time, so that the sourc
 
 Should you want a PC port once every byte matches, run `/native-platform-porting`, and name in the same message any feature you wish to add, such as mouselook or high framerates.
 
+Run `/port-parity-verification` alongside it. A byte match proves the source under the original compiler only, so a port needs checks of its own against the original game.
+
 The skills work well on games of the PSX and N64 era and later. On older systems, results will vary.
 
 Claude picks the skills up from the task ("why won't this function match?"), or you can invoke one directly, for example `/matcher` or `/wall-identifier`.
@@ -181,6 +184,19 @@ The skills assume you already have a matching-decomp toolchain. They do not prov
 - [`decomp-code-rules/references/style-defaults.md`](.claude/skills/decomp-code-rules/references/style-defaults.md):
   default C and C++ naming and layout tables, taken from Quake III Arena and DOOM 3 BFG, for when the original's
   style is unknown.
+- [`native-platform-porting/references/timing-and-frame-rate.md`](.claude/skills/native-platform-porting/references/timing-and-frame-rate.md):
+  the timing model for a port, and a catalogue of bugs that appear above the original frame rate.
+- [`native-platform-porting/references/widescreen.md`](.claude/skills/native-platform-porting/references/widescreen.md):
+  a checklist for aspect ratio, field of view, HUD and resolution.
+- [`port-parity-verification/references/function-check.md`](.claude/skills/port-parity-verification/references/function-check.md):
+  running ported C and the original machine code on the same inputs.
+- [`port-parity-verification/references/frame-and-audio.md`](.claude/skills/port-parity-verification/references/frame-and-audio.md):
+  reference emulators, image and audio comparison, and finding the draw that went wrong.
+
+The two porting skills draw on methods and lessons published by
+[PortPipeline](https://github.com/GeneralAtrox/PortPipeline), [TGP482](https://github.com/TGP482),
+[K2XPC](https://github.com/dodoflump/K2XPC) and the [Retro Porting Toolkit](https://retroportingtoolkit.com/docs),
+and on lessons from the Downpour port project. We copied no code from them.
 
 </details>
 </td>
