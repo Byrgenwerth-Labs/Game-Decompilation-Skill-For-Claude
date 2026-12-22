@@ -46,6 +46,11 @@ compiler control is enough. In a lane, write *conclusions* in the lane's finding
 - **A verdict is a lead, not a fact.** Check what evidence it rests on and which commit it was made on. Reopen "ruled
   out" or "same" when the evidence covers less than it claims, or when the source, the types or the tool have changed
   since. When you write one, name both.
+- **Solve near-duplicates first, with a tool.** Look for unmatched functions whose instructions equal a matched
+  function's once addresses and offsets are blanked out. Copy that source, substitute the names and offsets, compile
+  and compare. It needs no reasoning, so run it before a lane starts and again after each merge. The copy obeys the
+  same rules: if it needs a member the class doesn't declare, recover the class. A match on a stub of a few bytes says
+  little about what the function is, so its name stays open.
 - **Name library code before matching it.** SDK and runtime functions are the same in every game built with that SDK.
   Identify them first, so that no effort goes into naming them by hand:
   - fingerprint the functions in the SDK's `.lib` files, with relocated bytes blanked out, and look for them in the

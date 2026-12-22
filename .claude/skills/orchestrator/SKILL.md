@@ -43,7 +43,7 @@ Ensure that you use the correct compiler. If the user is unsure what the correct
 
 If the user doesn't have the compiler installed, instruct them to look on Internet Archive. For console games, inform the user that it's likely the compiler came bundled with the SDK.
 
-Before beginning matching lanes, identify any tooling that would dramatically improve matching time and efficiency. After every 3 lanes, check again to see if there is any tooling that should be built for efficiency. Prefer to use C for tooling as much as possible. Avoid Python for tooling as much as possible.
+Before beginning matching lanes, identify any tooling that would dramatically improve matching time and efficiency. After every 3 lanes, check again to see if there is any tooling that should be built for efficiency. Prefer to use C for tooling as much as possible. Avoid Python for tooling as much as possible. Record the preference for C rather than Python in `AGENTS.md`, because workers read that file. A good first tool is the near-duplicate pass (`matcher`, "Choose work").
 
 ## Slots and branches
 
@@ -97,6 +97,11 @@ Launch a subagent or a separate session in the slot. The prompt holds only:
 
 Do not add per-step verification requirements to a worker prompt; the checks run once, at merge.
 
+**Put limits in the launcher, not in the prompt.** When a worker runs through a command, such as a cheaper model's
+command-line tool, let the launching script stop it at the time limit, and stop it early if nothing has compiled after
+a set time. A limit that is only written in the prompt is easily ignored. Ask for a rough first draft and a compile within
+the first few steps, and count an attempt only when the comparer produced a result.
+
 ## Findings file
 
 A worker's conclusions must survive the worker. If it is interrupted, everything it only had in its context is lost.
@@ -147,6 +152,10 @@ In the lane's slot:
 3. **Run the byte gate from a clean rebuild** of the rebased lane (`AGENTS.md`, "The byte gate"). Batch the
    lane's matches into one gate run; on red, drop the units the byte attribution names, or bisect, then re-gate.
    Report banked counts only from the gate's printed success line.
+   - First compare the gate, comparer, rule-checker and compiler-settings files with main, by hash. If the lane changed
+     one, review that change by itself before trusting any result from it.
+   - Rebuild from a clean checkout of the lane plus the project's documented inputs (retail binary, compiler), so that
+     a match can't lean on a hand-made file that was never committed.
 4. **Run `rules`** over the lane's units, and compare against main.
    - A function the lane reports as matched but that the checker flags is `MATCH-PENDING`: correct the report.
    - New findings in functions the lane didn't touch mean a shared header change broke them. Fix that in the

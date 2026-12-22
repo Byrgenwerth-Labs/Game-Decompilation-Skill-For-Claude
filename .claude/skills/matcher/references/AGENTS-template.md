@@ -88,6 +88,8 @@ automation safe: a weak model or a buggy tool can waste time, but a wrong answer
 | **incremental state** | gate only from a clean rebuild into a fresh directory |
 | **whether the body is source**: pasted assembly (`__asm`, emitted bytes) matches trivially | inline-asm bodies are "verbatim", never counted as matched source; audit them (functions that were assembly in the original are `ORIGINAL-ASM`, listed apart) |
 | **whether the source is honest**: fake code (dummy locals, `volatile` carriers, offset casts) matches too | the rule checker (`rules`) runs over every matched function; [match] findings make it `MATCH-PENDING` |
+| **who changed the gate**: a worker can edit the comparer, the rule checker or the compiler settings it is judged by | before each merge, compare those files with the main branch by hash; a change to one is reviewed as its own commit |
+| **local helper files**: a match can lean on a hand-made file (a symbol hint, an address map) that only one machine has | gate from a clean checkout of the branch, adding only the inputs the project documents (the retail binary, the compiler) |
 | **what was committed**: a gate that substitutes drafts can destroy uncommitted work | commit matched work the moment it exists, and never gate on a dirty tree (other than tool-database churn) |
 
 - **"Banked" is a printed line, not an intention.** Write "matched" or "banked" only from the gate's printed success

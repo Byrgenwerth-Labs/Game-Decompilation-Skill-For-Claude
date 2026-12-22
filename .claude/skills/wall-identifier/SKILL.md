@@ -21,18 +21,28 @@ Using the project's tools (see the `AGENTS.md` adapter):
 - **Switches:** jump-table case-to-arm mapping against retail (a permuted table scores near-exact);
 - **Headroom:** current versus best-ever score;
 - **Blocks:** a basic-block view of retail;
-- **Referents:** the actual relocation targets, unmasked.
+- **Referents:** the actual relocation targets, unmasked;
+- **Settings:** the compiler settings of the unit. Before a long source hunt, compile the function under each
+  plausible set (optimisation level, inlining, floating-point mode, exception handling). A setting belongs to the
+  whole unit: accept one only if the unit's matched functions still match under it, and record it in `AGENTS.md`.
 
 ## The four classes, in routing order
 
-Do not call a wall class N while class N-1 still diverges.
+Do not call a wall class N while class N-1 still diverges. The first is a quick check that needs no source work: when
+every code byte already agrees, the wall is a referent, whatever else is suspected.
 
 | class | deciding signal | lever |
 |---|---|---|
+| **masked / referent** | masked diff identical but score below 100 | referent identity: labelling work, not codegen |
 | **inline / call set** | the out-of-line CALL multiset differs | body completeness, inline boundary, or a duplicated call tail |
 | **control flow** | block, branch or return counts differ | a source construct: structural matcher work |
 | **register / schedule** | counts and branch sequence agree; operand order, spills or colouring differ | the source-shape checklist, then the permuter |
-| **masked / referent** | masked diff identical but score below 100 | referent identity: labelling work, not codegen |
+
+### Masked / referent
+
+Relocation scoring is strict: the target name or address, the pointed-to data, and DIR32 addends all count. By
+construction, a masked diff cannot show a wrong callee. If the masked bodies agree while the score sits below 100,
+audit the actual referents, fix the labelling or identity model, and do not permute.
 
 ### Inline / call set
 
@@ -84,12 +94,6 @@ Reached by elimination only.
 
 Unit-global effects exist: a flat probe sweep is evidence about the probe, not about the function. Probes are
 diagnostics: bank the result, then delete them.
-
-### Masked / referent
-
-Relocation scoring is strict: the target name or address, the pointed-to data, and DIR32 addends all count. By
-construction, a masked diff cannot show a wrong callee. If the masked bodies agree while the score sits below 100,
-audit the actual referents, fix the labelling or identity model, and do not permute.
 
 ## Transferring doctrine between compilers
 
